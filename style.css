@@ -381,3 +381,16 @@ img, svg { max-width: 100%; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .nav-menu { left: 1.1rem; right: 1.1rem; }
 }
+
+/* ---------- Experience & credentials ---------- */
+.section-description { max-width: 650px; margin: -0.5rem auto 0; color: var(--muted); }
+.experience-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.experience-card { padding: 1.5rem; display: flex; flex-direction: column; align-items: flex-start; }
+.experience-card h3 { margin: 0.2rem 0 0.35rem; font-family: var(--font-head); font-size: 1.25rem; }
+.experience-card p { color: var(--muted); }
+.experience-card .experience-type { margin: 0 0 0.65rem; color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.experience-card .experience-date { margin: 0 0 0.8rem; font-size: 0.88rem; font-weight: 600; color: var(--text); }
+.credential-label { display: inline-flex; margin-top: auto; padding: 0.4rem 0.7rem; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--accent); font-size: 0.78rem; font-weight: 600; }
+.experience-note { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 0.88rem; }
+@media (max-width: 900px) { .experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .experience-grid { grid-template-columns: 1fr; } }
