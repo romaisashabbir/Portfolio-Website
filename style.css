@@ -342,19 +342,9 @@ img, svg { max-width: 100%; }
 /* ---------- 5. Motion & accessibility ---------- */
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-/* Reveal-on-scroll only hides content when JavaScript can reveal it again */
-@media (scripting: enabled) {
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s, box-shadow 0.25s; }
-  .reveal.is-visible { opacity: 1; transform: none; }
-  .reveal.is-visible:hover { transform: translateY(-4px); }
-  .contact-form.reveal.is-visible:hover { transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1 !important; transform: none !important; }
-}
+/* Content stays visible even when JavaScript or motion APIs are unavailable. */
+.reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- 6. Responsive ---------- */
 @media (max-width: 900px) {
@@ -394,3 +384,13 @@ img, svg { max-width: 100%; }
 .experience-note { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 0.88rem; }
 @media (max-width: 900px) { .experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .experience-grid { grid-template-columns: 1fr; } }
+
+
+/* Professional experience presentation */
+.experience-grid { align-items: stretch; }
+.experience-card { min-height: 100%; gap: 0.2rem; }
+.experience-card h3 { font-size: 1.35rem; letter-spacing: -0.02em; }
+.experience-card > p:not(.experience-type):not(.experience-date) { line-height: 1.75; }
+.credential-label { margin-top: auto; }
+.hero-role, .hero-intro { max-width: 650px; }
+@media (max-width: 760px) { .experience-grid { grid-template-columns: 1fr; } .experience-card { min-height: 0; } }
