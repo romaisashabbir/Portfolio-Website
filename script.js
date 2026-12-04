@@ -17,7 +17,16 @@
     if (!canvas || !canvas.getContext) return { refresh: function () {} };
 
     var ctx = canvas.getContext('2d');
-    var width = 0, height = 0, particles = [], frameId = null, rgb = '126,162,255', lineAlpha = 0.5;
+    var width = 0, height = 0, particles = [], ripples = [], frameId = null, rgb = '126,162,255', lineAlpha = 0.5;
+    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var lowEnd = Boolean(
+      reducedMotionQuery.matches ||
+      (connection && connection.saveData) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+      window.matchMedia('(pointer: coarse)').matches
+    );
+    var lastRippleAt = 0;
 
     function readColors() {
       var accent = getComputedStyle(root).getPropertyValue('--accent').trim();
@@ -79,6 +88,21 @@
           }
         }
       }
+
+      // Lightweight pond ripples: a few stroked rings, drawn on the existing canvas.
+      if (ripples.length) {
+        for (var r = ripples.length - 1; r >= 0; r--) {
+          var wave = ripples[r];
+          wave.radius += 1.7;
+          wave.life -= 0.018;
+          if (wave.life <= 0) { ripples.splice(r, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (wave.life * 0.34) + ')';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
     }
 
     function loop() {
@@ -92,7 +116,7 @@
 
     function start() {
       stop();
-      if (reducedMotionQuery.matches) { draw(false); return; } // single static frame
+      if (lowEnd) { draw(false); return; } // low-end phones and reduced-motion devices get one still frame
       frameId = requestAnimationFrame(loop);
     }
 
@@ -104,7 +128,26 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) stop(); else start();
     });
-    if (reducedMotionQuery.addEventListener) reducedMotionQuery.addEventListener('change', start);
+
+    // Pointer ripples are desktop-only and throttled to avoid excess work.
+    if (!lowEnd && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      window.addEventListener('pointermove', function (event) {
+        var now = performance.now();
+        if (now - lastRippleAt < 90) return;
+        lastRippleAt = now;
+        ripples.push({ x: event.clientX, y: event.clientY, radius: 5, life: 1 });
+        if (ripples.length > 4) ripples.shift();
+      }, { passive: true });
+    }
+    if (reducedMotionQuery.addEventListener) reducedMotionQuery.addEventListener('change', function () {
+      lowEnd = reducedMotionQuery.matches || Boolean(
+        (connection && connection.saveData) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+        window.matchMedia('(pointer: coarse)').matches
+      );
+      start();
+    });
 
     readColors();
     resize();
