@@ -194,16 +194,10 @@
     update();
   })();
 
-  /* ---------- Scroll reveal ---------- */
+  /* ---------- Scroll reveal: optional enhancement, never hides content ---------- */
   (function () {
     var items = $$('.reveal');
-    if (!items.length) return;
-
-    if (!('IntersectionObserver' in window) || reducedMotionQuery.matches) {
-      items.forEach(function (el) { el.classList.add('is-visible'); });
-      return;
-    }
-
+    if (!items.length || !('IntersectionObserver' in window) || reducedMotionQuery.matches) return;
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -212,7 +206,6 @@
         }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
     items.forEach(function (el) { observer.observe(el); });
   })();
 
